@@ -1,0 +1,78 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+    function owner(uid) { return signedIn() && request.auth.uid == uid; }
+    function verified() { return signedIn() && request.auth.token.email_verified == true; }
+    function notBanned() { return !exists(/databases/$(database)/documents/banned/$(request.auth.uid)); }
+
+    match /articles/{id} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      // Haberleri yalnızca sunucu otomasyonu oluşturur (Admin SDK kuralları atlar).
+      allow update: if isAdmin() && request.resource.data.status in ['published', 'pending', 'rejected'];
+      // Editör yalnızca taslak açabilir; yayın ayrı onay adımıdır.
+      allow create: if isAdmin() && request.resource.data.status == 'pending';
+      allow delete: if false;
+    }
+    match /system/{id} { allow read: if id == 'status' || isAdmin(); allow write: if false; }
+    match /runs/{id} { allow read: if isAdmin(); allow write: if false; }
+    match /sources/{id} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['enabled', 'name', 'url', 'lang', 'trust', 'region'])
+        && request.resource.data.enabled is bool
+        && (!('url' in request.resource.data) || request.resource.data.url.matches('^https://.+'));
+      allow delete: if isAdmin();
+    }
+    match /videos/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin() && request.resource.data.youtubeId.matches('^[A-Za-z0-9_-]{11}$');
+      allow delete: if isAdmin();
+    }
+    match /users/{uid} {
+      allow read: if owner(uid) || isAdmin();
+      allow create, update: if owner(uid)
+        && request.resource.data.keys().hasOnly(['saved', 'regions', 'categories', 'notify', 'pushTokens'])
+        && request.resource.data.get('pushTokens', []).size() <= 5
+        && request.resource.data.get('saved', []).size() <= 500
+        && request.resource.data.get('regions', []).size() <= 30
+        && request.resource.data.get('categories', []).size() <= 30;
+      allow delete: if owner(uid);
+    }
+    match /rate/{uid} {
+      allow read: if owner(uid);
+      allow create: if owner(uid) && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
+      allow update: if owner(uid) && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time
+        && request.time > resource.data.at + duration.value(30, 's');
+    }
+    match /comments/{id} {
+      allow read: if resource.data.status == 'approved' || isAdmin();
+      allow create: if verified() && notBanned()
+        && request.resource.data.keys().hasOnly(['articleId', 'uid', 'name', 'text', 'status', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.text is string && request.resource.data.text.size() >= 3 && request.resource.data.text.size() <= 1000
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.articleId is string
+        && request.resource.data.createdAt == request.time
+        && getAfter(/databases/$(database)/documents/rate/$(request.auth.uid)).data.at == request.time;
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    match /reports/{id} {
+      allow create: if verified() && notBanned()
+        && request.resource.data.keys().hasOnly(['articleId', 'uid', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.articleId + '_' + request.auth.uid;
+      allow read, delete: if isAdmin();
+    }
+    match /banned/{uid} { allow read, write: if isAdmin(); }
+    match /audit/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.by == request.auth.uid;
+      allow update, delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

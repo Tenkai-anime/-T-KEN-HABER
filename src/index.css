@@ -1,0 +1,17 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@theme {
+  --color-navy: #071426; --color-night: #10243C; --color-turq: #18C7C9; --color-sky: #52B9E8; --color-gold: #C7A45B;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+body { @apply bg-slate-50 text-slate-900 dark:bg-navy dark:text-slate-100 font-sans antialiased; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
+.card { @apply rounded-lg bg-white dark:bg-night ring-1 ring-slate-200 dark:ring-white/10 overflow-hidden; }
+.btn { @apply inline-flex items-center justify-center gap-2 rounded-md bg-turq px-4 py-2 text-sm font-semibold text-navy hover:bg-sky transition disabled:opacity-50 cursor-pointer; }
+.btn-ghost { @apply inline-flex items-center rounded-md px-3 py-1.5 text-sm ring-1 ring-slate-300 dark:ring-white/20 hover:ring-turq transition cursor-pointer; }
+.input { @apply w-full rounded-md border border-slate-300 dark:border-white/20 bg-white dark:bg-navy px-3 py-2 text-sm; }
+.sec { @apply text-xl font-bold border-l-4 border-gold pl-3 mb-4 mt-10; }
+@keyframes ticker { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+.ticker { animation: ticker 60s linear infinite; width: max-content; } .ticker:hover, .ticker:focus-within { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .ticker { animation: none } }

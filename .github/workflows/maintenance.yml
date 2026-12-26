@@ -1,0 +1,32 @@
+name: Bakım (günlük sağlık, haftalık kalite ve yedek)
+on:
+  schedule: [{ cron: '17 3 * * *' }, { cron: '47 3 * * 1' }]
+  workflow_dispatch:
+permissions: { contents: read, issues: write, actions: write }
+jobs:
+  maintenance:
+    if: vars.VITE_FIREBASE_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env: { FIREBASE_SERVICE_ACCOUNT: '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run health
+      - name: Zamanlanmış görevleri etkin tut (60 gün kuralı)
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          for f in ingest.yml critical.yml deploy.yml maintenance.yml; do
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/$f/enable" || echo "etkinleştirilemedi: $f"
+          done
+      - if: github.event.schedule == '47 3 * * 1' || github.event_name == 'workflow_dispatch'
+        run: npx tsx automation/quality.ts && npm run backup
+      - if: github.event.schedule == '47 3 * * 1' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with: { name: yedek, path: backup/, retention-days: 90 }
+      - if: failure()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh issue create --title "Sağlık kontrolü başarısız" --body "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

@@ -1,0 +1,29 @@
+name: Haber taraması
+on:
+  schedule: [{ cron: '7,22,37,52 * * * *' }]
+  workflow_dispatch:
+concurrency: { group: ingest, cancel-in-progress: false }
+permissions: { contents: read, issues: write }
+jobs:
+  ingest:
+    if: vars.VITE_FIREBASE_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run ingest
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          AUTO_PUBLISH_TRUSTED_SINGLE: ${{ vars.AUTO_PUBLISH_TRUSTED_SINGLE }}
+      - if: failure()
+        name: Yöneticiye bildir (GitHub issue)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          n=$(gh issue list --state open --search "Otomasyon hatası in:title" --json number --jq '.[0].number')
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [ -n "$n" ]; then echo "Yeni başarısız çalışma: $url"; else gh issue create --title "Otomasyon hatası: haber taraması" --body "Başarısız çalışma: $url"; fi

@@ -59,6 +59,7 @@ async function search(query: string, label: string): Promise<NewsImage[]> {
       });
     }
   } catch (e) { console.warn(`GÖRSEL ${query}: ${(e as Error).message}`); return []; }
+  if (!out.length) console.warn(`GÖRSEL ${query}: uygun sonuç yok`);
   cache.set(query, out);
   return out;
 }

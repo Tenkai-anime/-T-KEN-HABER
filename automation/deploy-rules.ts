@@ -22,6 +22,8 @@ for (const { collectionGroup, queryScope, fields } of JSON.parse(readFileSync('f
   const name = fields.map((f: any) => f.fieldPath).join('+');
   if (res.ok) console.log(`İndeks oluşturuluyor: ${name}`);
   else if (res.status === 409) console.log(`İndeks zaten var: ${name}`);
+  // Servis hesabının indeks yetkisi yoksa site yine yayınlanır; indeks konsoldan bir kez elle oluşturulur.
+  else if (res.status === 403) console.log(`::warning::İndeks yetkisi yok, konsoldan elle oluşturulmalı: ${name}`);
   else { failed = true; console.error(`İndeks oluşturulamadı (${res.status}): ${name}`); }
 }
 if (failed) process.exitCode = 1;

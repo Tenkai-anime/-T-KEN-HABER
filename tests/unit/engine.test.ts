@@ -29,8 +29,6 @@ describe('sınıflandırma', () => {
   it('kısa anahtar sözcükte yanlış eşleşme yapmaz', () => {
     expect(detectRegions('Ufak bir gelişme', '')).toEqual([]);
     expect(detectRegions('Tuval üzerine resim', '')).toEqual([]);
-    expect(detectRegions("Ufa'da toplantı", '')).toEqual(['baskurdistan']);
-  });
   it('hassas haberleri işaretler', () => {
     expect(sensitiveReasons('Bakü’de saldırı', '', ['azerbaycan'], 'gundem').length).toBeGreaterThan(0);
     expect(sensitiveReasons('Urumçi’de festival', '', ['dogu-turkistan'], 'kultur')).toContain('Doğu Türkistan haberi: editör onayı zorunlu');

@@ -36,5 +36,7 @@ if (db) {
 
 // Herkese açık depoda günlükler de herkese açıktır: haber başlığı yazdırılmaz.
 console.log(JSON.stringify(status));
+// Yalnızca deneme modunda: sınıflandırmayı gözden geçirmek için başlıklar (kamuya açık RSS verisi).
+if (store instanceof MemoryStore) for (const a of store.articles.values()) console.log(`${a.status === 'published' ? 'YAYIN' : 'ONAY '} | ${a.regions.join(',')} | ${a.category} | ${a.sources[0].id} | ${a.sources[0].title}`);
 for (const e of errors) console.warn(`HATA ${e.source}: ${e.message}`);
 if (status.lastRunAt !== status.lastSuccessAt) { console.error('Hiçbir kaynak okunamadı.'); process.exitCode = 1; }

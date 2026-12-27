@@ -22,17 +22,15 @@ export const SOURCES: Source[] = [
   { id: 'bbc-tr', name: 'BBC Türkçe', url: 'https://feeds.bbci.co.uk/turkce/rss.xml', lang: 'tr', group: 'bbc', trust: 1, official: false, regions: [], strict: true },
   { id: 'rferl', name: 'RFE/RL', url: 'https://www.rferl.org/api/ambigqml-vomx-tpeyv_gqm', lang: 'en', group: 'rferl', trust: 1, official: false, regions: [], strict: true },
   { id: 'rfa-uyghur', name: 'RFA Uyghur', url: 'https://www.rfa.org/arc/outboundfeeds/uyghur/rss/', lang: 'ug', group: 'rfa', trust: 1, official: false, regions: ['dogu-turkistan'], critical: true },
-  { id: 'uhrp', name: 'Uyghur Human Rights Project', url: 'https://uhrp.org/feed/', lang: 'en', group: 'uhrp', trust: 1, official: false, regions: ['dogu-turkistan'], critical: true },
-  { id: 'wuc', name: 'World Uyghur Congress', url: 'https://www.uyghurcongress.org/en/feed/', lang: 'en', group: 'wuc', trust: 2, official: false, regions: ['dogu-turkistan'] },
   { id: 'hrw', name: 'Human Rights Watch', url: 'https://www.hrw.org/rss/news', lang: 'en', group: 'hrw', trust: 1, official: false, regions: [], strict: true },
   { id: 'un-news', name: 'UN News', url: 'https://news.un.org/feed/subscribe/en/news/all/rss.xml', lang: 'en', group: 'un', trust: 1, official: true, regions: [], strict: true },
-  { id: 'eurasianet', name: 'Eurasianet', url: 'https://eurasianet.org/feed', lang: 'en', group: 'eurasianet', trust: 1, official: false, regions: [], strict: true },
   { id: 'gazeta-uz', name: 'Gazeta.uz', url: 'https://www.gazeta.uz/ru/rss/', lang: 'ru', group: 'gazeta-uz', trust: 2, official: false, regions: ['ozbekistan'] },
   { id: 'kloop', name: 'Kloop', url: 'https://kloop.kg/feed/', lang: 'ru', group: 'kloop', trust: 2, official: false, regions: ['kirgizistan'] },
-  { id: 'qha', name: 'Kırım Haber Ajansı (QHA)', url: 'https://www.qha.com.tr/rss', lang: 'tr', group: 'qha', trust: 2, official: false, regions: ['kirim'] },
-  { id: 'azattyq', name: 'Azattyq Rýhy', url: 'https://rus.azattyq-ruhy.kz/rss', lang: 'ru', group: 'azattyq-ruhy', trust: 2, official: false, regions: ['kazakistan'] },
-  { id: 'azertag', name: 'AZERTAC', url: 'https://azertag.az/rss', lang: 'az', group: 'azertag', trust: 2, official: false, regions: ['azerbaycan'] },
   { id: '24kg', name: '24.kg', url: 'https://24.kg/rss/', lang: 'ru', group: '24kg', trust: 2, official: false, regions: ['kirgizistan'] },
+  { id: 'uhrp', name: 'Uyghur Human Rights Project', url: 'https://uhrp.org/statement/feed/', lang: 'en', group: 'uhrp', trust: 2, official: false, regions: ['dogu-turkistan'] },
+  { id: 'uhrp2', name: 'Uyghur Human Rights Project', url: 'https://uhrp.org/report/feed/', lang: 'en', group: 'uhrp', trust: 2, official: false, regions: ['dogu-turkistan'] },
+  { id: 'qha', name: 'Kırım Haber Ajansı', url: 'https://www.qha.com.tr/feed', lang: 'tr', group: 'qha', trust: 2, official: false, regions: ['kirim'] },
+  { id: 'qha2', name: 'Kırım Haber Ajansı', url: 'https://qha.com.tr/rss.xml', lang: 'tr', group: 'qha', trust: 2, official: false, regions: ['kirim'] },
 ];
 
 /** Yönetici panelinden eklenen kaynak. trust 2 ise tek başına otomatik yayımlanmaz. */

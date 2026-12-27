@@ -16,9 +16,9 @@ export interface Source {
  */
 export const SOURCES: Source[] = [
   { id: 'trt-dunya', name: 'TRT Haber – Dünya', url: 'https://www.trthaber.com/dunya_articles.rss', lang: 'tr', group: 'trt', trust: 1, official: false, regions: [], strict: true, critical: true },
-  { id: 'trt-gundem', name: 'TRT Haber – Gündem', url: 'https://www.trthaber.com/gundem_articles.rss', lang: 'tr', group: 'trt', trust: 1, official: false, regions: ['turkiye'] },
-  { id: 'trt-kultur', name: 'TRT Haber – Kültür', url: 'https://www.trthaber.com/kultur_sanat_articles.rss', lang: 'tr', group: 'trt', trust: 1, official: false, regions: ['turkiye'] },
-  { id: 'aa-guncel', name: 'Anadolu Ajansı', url: 'https://www.aa.com.tr/tr/rss/default?cat=guncel', lang: 'tr', group: 'aa', trust: 1, official: false, regions: ['turkiye'], critical: true },
+  { id: 'trt-gundem', name: 'TRT Haber – Gündem', url: 'https://www.trthaber.com/gundem_articles.rss', lang: 'tr', group: 'trt', trust: 1, official: false, regions: [], strict: true },
+  { id: 'trt-kultur', name: 'TRT Haber – Kültür', url: 'https://www.trthaber.com/kultur_sanat_articles.rss', lang: 'tr', group: 'trt', trust: 1, official: false, regions: [], strict: true },
+  { id: 'aa-guncel', name: 'Anadolu Ajansı', url: 'https://www.aa.com.tr/tr/rss/default?cat=guncel', lang: 'tr', group: 'aa', trust: 1, official: false, regions: [], strict: true, critical: true },
   { id: 'bbc-tr', name: 'BBC Türkçe', url: 'https://feeds.bbci.co.uk/turkce/rss.xml', lang: 'tr', group: 'bbc', trust: 1, official: false, regions: [], strict: true },
   { id: 'rferl', name: 'RFE/RL', url: 'https://www.rferl.org/api/ambigqml-vomx-tpeyv_gqm', lang: 'en', group: 'rferl', trust: 1, official: false, regions: [], strict: true },
   { id: 'rfa-uyghur', name: 'RFA Uyghur', url: 'https://www.rfa.org/arc/outboundfeeds/uyghur/rss/', lang: 'ug', group: 'rfa', trust: 1, official: false, regions: ['dogu-turkistan'], critical: true },
@@ -27,10 +27,6 @@ export const SOURCES: Source[] = [
   { id: 'gazeta-uz', name: 'Gazeta.uz', url: 'https://www.gazeta.uz/ru/rss/', lang: 'ru', group: 'gazeta-uz', trust: 2, official: false, regions: ['ozbekistan'] },
   { id: 'kloop', name: 'Kloop', url: 'https://kloop.kg/feed/', lang: 'ru', group: 'kloop', trust: 2, official: false, regions: ['kirgizistan'] },
   { id: '24kg', name: '24.kg', url: 'https://24.kg/rss/', lang: 'ru', group: '24kg', trust: 2, official: false, regions: ['kirgizistan'] },
-  { id: 'uhrp', name: 'Uyghur Human Rights Project', url: 'https://uhrp.org/statement/feed/', lang: 'en', group: 'uhrp', trust: 2, official: false, regions: ['dogu-turkistan'] },
-  { id: 'uhrp2', name: 'Uyghur Human Rights Project', url: 'https://uhrp.org/report/feed/', lang: 'en', group: 'uhrp', trust: 2, official: false, regions: ['dogu-turkistan'] },
-  { id: 'qha', name: 'Kırım Haber Ajansı', url: 'https://www.qha.com.tr/feed', lang: 'tr', group: 'qha', trust: 2, official: false, regions: ['kirim'] },
-  { id: 'qha2', name: 'Kırım Haber Ajansı', url: 'https://qha.com.tr/rss.xml', lang: 'tr', group: 'qha', trust: 2, official: false, regions: ['kirim'] },
 ];
 
 /** Yönetici panelinden eklenen kaynak. trust 2 ise tek başına otomatik yayımlanmaz. */

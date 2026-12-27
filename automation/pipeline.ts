@@ -126,6 +126,9 @@ export async function runPipeline(o: PipelineOptions) {
       if (!original) { title = { tr: ref.title }; summary = { tr: short }; }
     }
 
+    // Rusça vb. kaynaklarda hassas sözcükler ancak çeviride görülebilir.
+    if (aiGenerated) for (const l of ['tr', 'en'] as const) for (const r of sensitiveReasons(title[l] ?? '', summary[l] ?? '', regions, category)) if (!reasons.includes(r)) reasons.push(r);
+
     const decision = decide({ sources: [ref], sensitiveReasons: reasons, hasDate: item.publishedAt !== null, hasTurkish: aiGenerated || source.lang === 'tr', autoSingleTrusted: o.autoSingleTrusted ?? true });
 
     let image: NewsImage | null = null;

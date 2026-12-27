@@ -17,7 +17,7 @@ export function detectCategory(title: string, excerpt: string): string {
 }
 
 const SENSITIVE: [string, string[]][] = [
-  ['can kaybı veya şiddet', ['öldü', 'ölü', 'öldürül', 'hayatını kaybet', 'killed', 'dead', 'death', 'saldırı', 'attack', 'patlama', 'explosion', 'çatışma', 'savaş', 'war', 'terör', 'terror', 'darbe', 'coup']],
+  ['can kaybı veya şiddet', ['öldü', 'ölü', 'öldürül', 'hayatını kaybet', 'killed', 'dead', 'death', 'saldırı', 'attack', 'patlama', 'explosion', 'çatışma', 'savaş', 'war', 'terör', 'terror', 'darbe', 'coup', 'katliam', 'massacre', 'zulm', 'mühimmat', 'füze', 'missile', 'roket', 'bomba', 'bombaladı', 'bombardıman', 'vuruldu', 'suikast', 'assassinat', 'şehit', 'cinayet', 'murder']],
   ['hak ihlali iddiası', ['gözaltı', 'tutukl', 'detain', 'detention', 'arrest', 'işkence', 'tortur', 'soykırım', 'genocide', 'kamp', 'camp', 'zorla', 'forced', 'kayıp', 'disappear', 'sentenc', 'hapis', 'prison', 'persecut', 'tecavüz', 'rape', 'istismar', 'abuse']],
   ['iddia veya suçlama', ['iddia', 'alleg', 'claim', 'suçla', 'accus', 'yolsuzluk', 'corruption']],
   ['tanıklık veya kişisel veri', ['tanık', 'testimon', 'witness']],

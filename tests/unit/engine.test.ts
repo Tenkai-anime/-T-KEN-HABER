@@ -134,3 +134,21 @@ describe('doğruluk ve bildirim', () => {
     expect(customSource('x', { name: 'n', url: 'https://www.trthaber.com/a.rss', lang: 'tr' }).group).toBe('trt');
   });
 });
+
+describe('gerçek veride görülen hatalar', () => {
+  it('dünya haberini Türkiye saymaz, il adını tanır', () => {
+    expect(detectRegions('İran Cumhurbaşkanı açıklama yaptı', '')).toEqual([]);
+    expect(detectRegions("Van ilçesi; Muğla'da yağış", '')).toEqual(['turkiye']);
+    expect(detectCategory('İçişleri Bakanlığından meteorolojik uyarı', '')).toBe('gundem');
+  });
+  it('mühimmat ve katliam haberleri onaya gider', () => {
+    for (const t of ['Tankere mühimmat isabet etti', 'Katliamlarda yakınlarını yitirdi']) expect(sensitiveReasons(t, '', [], 'gundem').length).toBeGreaterThan(0);
+  });
+  it('AI çevirisindeki hassas içerik de onaya gider', async () => {
+    const store = new MemoryStore();
+    await runPipeline({ sources: [src('r', { lang: 'ru', regions: ['kirgizistan'], strict: false })], store, now: NOW,
+      fetchFeed: async () => parseFeed(rss(item('Милиция задержала людей', 'r1', 1))),
+      summarizer: async () => ({ title: { tr: 'Polis kişileri gözaltına aldı' }, summary: { tr: 'Gözaltı' } }) });
+    expect([...store.articles.values()][0].status).toBe('pending');
+  });
+});

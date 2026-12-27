@@ -44,13 +44,17 @@ async function search(query: string, label: string): Promise<NewsImage[]> {
   if (cache.has(query)) return cache.get(query)!;
   const url = `https://commons.wikimedia.org/w/api.php?${new URLSearchParams({ action: 'query', format: 'json', generator: 'search', gsrsearch: `${query} filetype:bitmap`, gsrnamespace: '6', gsrlimit: '30', prop: 'imageinfo', iiprop: 'url|extmetadata|mime|size', iiurlwidth: '1280' })}`;
   const out: NewsImage[] = [];
+  const seen = { sonuc: 0, lisans: 0, bicim: 0, hata: '' };
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(10000), headers: { 'user-agent': 'OtukenNewsBot/1.0 (https://otugenhaber.web.app)' } });
     if (!res.ok) throw new Error(`Commons ${res.status}`);
     const data: any = await res.json();
+    seen.hata = data?.error?.info ?? Object.keys(data?.warnings ?? {}).join() ?? '';
     for (const page of Object.values<any>(data?.query?.pages ?? {}).sort((a, b) => a.index - b.index)) {
       const info = page.imageinfo?.[0], meta = info?.extmetadata ?? {};
       const license = stripHtml(meta.LicenseShortName?.value ?? '');
+      seen.sonuc++;
+      if (!FREE.test(license)) seen.lisans++; else if (info?.mime !== 'image/jpeg' || info.width < 1000 || info.width < info.height) seen.bicim++;
       if (!info?.thumburl || !FREE.test(license) || info.mime !== 'image/jpeg' || info.width < 1000 || info.width < info.height || SKIP.test(page.title)) continue;
       out.push({
         url: safeUrl(info.thumburl), credit: (stripHtml(meta.Artist?.value ?? '') || 'Wikimedia Commons katkıcısı').slice(0, 80),
@@ -59,7 +63,7 @@ async function search(query: string, label: string): Promise<NewsImage[]> {
       });
     }
   } catch (e) { console.warn(`GÖRSEL ${query}: ${(e as Error).message}`); return []; }
-  if (!out.length) console.warn(`GÖRSEL ${query}: uygun sonuç yok`);
+  if (!out.length) console.warn(`GÖRSEL ${query}: uygun sonuç yok ${JSON.stringify(seen)}`);
   cache.set(query, out);
   return out;
 }

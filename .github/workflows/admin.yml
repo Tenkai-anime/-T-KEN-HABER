@@ -1,0 +1,16 @@
+name: Yönetici yetkisi ver
+on: workflow_dispatch
+jobs:
+  admin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      # E-posta, herkese açık günlüklerde görünmesin diye secret olarak verilir.
+      - run: npm run set-admin -- "$ADMIN_EMAIL"
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}

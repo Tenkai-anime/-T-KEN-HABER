@@ -44,15 +44,26 @@ jobs:
         if: steps.kurulum.outputs.hazir == 'true'
       - run: npm run build
         if: steps.kurulum.outputs.hazir == 'true'
-      - run: SITE_URL="${SITE_URL:-https://$VITE_FIREBASE_PROJECT_ID.web.app}" npm run seo
+      - name: Güvenlik kuralları ve indeksler
+        id: kurallar
+        if: steps.kurulum.outputs.hazir == 'true' && github.event_name != 'schedule'
+        continue-on-error: true
+        run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx firebase deploy --only firestore --project "$VITE_FIREBASE_PROJECT_ID" --non-interactive
+      - name: SEO sayfaları (indeks hazırlanırken atlanabilir)
         if: steps.kurulum.outputs.hazir == 'true'
-      - name: Dağıt
+        continue-on-error: true
+        run: SITE_URL="${SITE_URL:-https://$VITE_FIREBASE_PROJECT_ID.web.app}" npm run seo
+      - name: Siteyi yayınla
         if: steps.kurulum.outputs.hazir == 'true'
         run: |
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          export SITE_URL="${SITE_URL:-https://$VITE_FIREBASE_PROJECT_ID.web.app}"
-          only=hosting
-          if [ "$GITHUB_EVENT_NAME" != "schedule" ]; then only=hosting,firestore; fi
-          npx firebase deploy --only "$only" --project "$VITE_FIREBASE_PROJECT_ID" --non-interactive
-          rm "$RUNNER_TEMP/sa.json"
+          npx firebase deploy --only hosting --project "$VITE_FIREBASE_PROJECT_ID" --non-interactive
+      - name: Kural yüklemesi başarısızsa bildir
+        if: steps.kurallar.outcome == 'failure'
+        run: |
+          echo "::error::Site yayınlandı ama Firestore kuralları/indeksleri yüklenemedi; yukarıdaki adıma bakın."
+          exit 1

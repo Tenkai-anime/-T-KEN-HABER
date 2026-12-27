@@ -8,23 +8,21 @@ Cloud Functions, Storage ve ücretli API kullanılmaz. Yönetici yetkisi Admin S
 ## Test sonuçları (27 Aralık 2026)
 | Alan | Durum |
 |---|---|
-| TypeScript tip denetimi ve üretim derlemesi | Geçti |
-| 11 birim/uçtan uca test (yerel HTTP sunucusu, bellek deposu, test metinleri) | Geçti |
-| 11 sayfa, masaüstü ve 390 px mobil (tarayıcı, sahte Firebase ile) | Açılıyor; harita altlığı ortam engeli nedeniyle yüklenemedi |
-| Firestore güvenlik kuralı testleri | **Yazıldı, çalıştırılamadı** (emülatör indirilemedi) |
-| Gerçek RSS kaynaklarından haber toplama | **Test edilmedi** |
-| Firebase bağlantısı, üyelik, giriş, admin paneli işlemleri | **Test edilmedi** |
-| Gemini özet/çeviri, Wikimedia görsel araması, YouTube oynatıcı | **Test edilmedi** |
-| GitHub Actions ve Firebase Hosting yayını | **Test edilmedi** |
+| Tip denetimi, derleme, 16 birim/uçtan uca test | Geçti |
+| 4 Firestore güvenlik kuralı testi (GitHub Actions, emülatör) | Geçti |
+| Gerçek RSS okuma (GitHub Actions, deneme modu) | 12 kaynak, hata yok |
+| Sayfa görünümleri, masaüstü ve mobil (sahte Firebase; yeni diller ve yeni panel formlarından önce) | Açıldı |
+| Firebase'e yazma, üyelik, admin işlemleri, bildirim | **Test edilmedi** |
+| Gemini özet/çeviri, Wikimedia görseli, YouTube oynatıcı | **Test edilmedi** |
+| Firebase Hosting yayını ve zamanlanmış tarama | **Test edilmedi** (Firebase tanımlanana kadar atlanır) |
 
 ## Eksik erişimler
 Firebase projesi ve servis hesabı; GitHub deposu; (isteğe bağlı) Gemini API anahtarı; alan adı; iletişim adresi.
 
-## Kaynak adresleri
-TRT Haber adresleri TRT'nin kendi RSS sayfasında listeleniyor; RFE/RL adresi arama sonuçlarında görüldü.
-Diğerleri bilgiye dayanarak yazıldı ve **doğrulanmadı**: ilk "Bakım" çalışması hangilerinin bozuk olduğunu gösterir.
-Tataristan, Başkurdistan, Altay, Tuva, Hakasya, Gagavuzya, Kırım, KKTC, Azerbaycan, Türkmenistan için özel kaynak yok;
-bu sayfalar yalnızca genel akışlardaki eşleşmelerle dolar. Kaynak eklemek: `automation/sources.ts`.
+## Kaynaklar
+`automation/sources.ts` içindeki 12 akış 27.12.2026'da GitHub Actions'ta okundu. RFE/RL akışının son haberi 11 günlüktü.
+Denenip çalışmayanlar çıkarıldı: UHRP, World Uyghur Congress, Eurasianet, AZERTAC, QHA, Azattyq Rýhy.
+**Doğu Türkistan için şu an tek kaynak RFA Uyghur.** Azerbaycan, Türkmenistan, Kırım, KKTC ve Rusya'daki cumhuriyetler için özel kaynak yok.
 
 ## Yayından önce mutlaka
 - **Kullanım koşulları:** RSS'in açık olması yeniden yayın izni değildir. Özellikle Anadolu Ajansı içeriği aboneliğe tabidir;

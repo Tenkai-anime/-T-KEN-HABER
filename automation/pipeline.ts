@@ -12,7 +12,7 @@ import type { NewsImage } from '../shared/types';
 
 export interface PipelineOptions {
   sources: Source[]; store: Store; fetchFeed: (url: string) => Promise<FeedItem[]>;
-  summarizer?: Summarizer; findImage?: (title: string) => Promise<NewsImage | null>;
+  summarizer?: Summarizer; findImage?: (title: string, regions: string[], category: string) => Promise<NewsImage | null>;
   now?: number; maxAgeHours?: number; maxNew?: number; maxAi?: number; intervalMin?: number; autoSingleTrusted?: boolean; partial?: boolean;
 }
 
@@ -133,7 +133,7 @@ export async function runPipeline(o: PipelineOptions) {
 
     let image: NewsImage | null = null;
     if (source.feedImages && item.image) image = { url: item.image, credit: source.name, source: item.link, license: source.imageLicense ?? 'Yayıncı izni', licenseUrl: '', alt: ref.title, caption: `Fotoğraf: ${source.name}` };
-    else if (o.findImage) image = await o.findImage(item.title);
+    else if (o.findImage) image = await o.findImage(item.title, regions, category);
 
     const article: Article = {
       id, slug: `${slugify(title.tr ?? ref.title)}-${id.slice(0, 6)}`, originalLang: source.lang, title, summary, regions, category,

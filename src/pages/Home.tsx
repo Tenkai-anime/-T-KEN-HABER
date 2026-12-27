@@ -3,7 +3,8 @@ import { Card, Grid, pick } from '../components/News';
 import { fmt, useNews } from '../lib/data';
 import { useApp } from '../lib/ctx';
 import { t } from '../lib/i18n';
-import { VideoStrip } from './Live';
+import { VideoStrip, useVideos } from './Live';
+import { REGIONS } from '../../shared/taxonomy';
 import { HISTORY } from '../lib/history';
 
 const STATES = ['turkiye', 'azerbaycan', 'kazakistan', 'kirgizistan', 'ozbekistan', 'turkmenistan'];
@@ -13,9 +14,12 @@ export default function Home() {
   const all = useNews({ max: 60 });
   const east = useNews({ region: 'dogu-turkistan', max: 6 });
   const list = all.data;
+  const videos = useVideos();
   const lead = list.find((a) => a.breaking) ?? list.find((a) => a.image) ?? list[0];
   const sub = (data: typeof list) => ({ ...all, data });
   const popular = [...list].filter((a) => a.sourceCount > 1).sort((a, b) => b.sourceCount - a.sourceCount).slice(0, 3);
+  // Boş bölüm başlığı gösterilmez.
+  const section = (title: string, data: typeof list) => data.length > 0 && <><h2 className="sec">{title}</h2><Grid state={sub(data)} /></>;
   return (
     <>
       <h1 className="sr-only">ÖTÜKEN — Türk Dünyasının Gündemi</h1>
@@ -36,13 +40,25 @@ export default function Home() {
         <div className="text-slate-900 dark:text-slate-100"><Grid state={east} empty="Onaylanmış Doğu Türkistan haberi henüz yok. Bu bölümdeki haberler editör onayından sonra yayımlanır." /></div>
       </section>
 
-      <h2 className="sec">{t(lang, 'states')}</h2><Grid state={sub(list.filter((a) => a.regions.some((r) => STATES.includes(r))).slice(0, 9))} />
-      <h2 className="sec">{t(lang, 'photos')}</h2><Grid state={sub(list.filter((a) => a.image).slice(0, 6))} empty="Lisanslı görseli olan haber henüz yok." />
-      <h2 className="sec">{t(lang, 'live')}</h2><VideoStrip />
+      <nav aria-label="Bölgeler" className="mt-8 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+        {REGIONS.map((r) => {
+          const img = list.find((a) => a.image && a.regions.includes(r.id))?.image;
+          return (
+            <Link key={r.id} to={`/bolge/${r.id}`} className="card relative grid place-items-end h-24 p-2 bg-gradient-to-br from-[#0b3a5c] to-navy text-white hover:ring-turq">
+              {img && <img src={img.url} alt="" loading="lazy" referrerPolicy="no-referrer" title={`${img.credit} · ${img.license}`} className="absolute inset-0 size-full object-cover opacity-50" />}
+              <span className="relative font-bold text-sm text-center drop-shadow">{r.name}</span>
+            </Link>
+          );
+        })}
+      </nav>
+
+      {section(t(lang, 'states'), list.filter((a) => a.regions.some((r) => STATES.includes(r))).slice(0, 12))}
+      {list.length > 15 && section(t(lang, 'latest'), list.slice(15, 36))}
+      {videos.data.length > 0 && <><h2 className="sec">{t(lang, 'live')}</h2><VideoStrip /></>}
       <h2 className="sec">{t(lang, 'history')}</h2>
       <div className="grid gap-4 sm:grid-cols-3">{HISTORY.slice(0, 3).map((h) => <Link key={h.id} to={`/tarih#${h.id}`} className="card p-4 hover:ring-gold"><span className="text-gold text-xs">{h.period}</span><h3 className="font-bold text-lg">{h.name}</h3></Link>)}</div>
-      <h2 className="sec">{t(lang, 'world')}</h2><Grid state={sub(list.filter((a) => a.category === 'diplomasi' || a.category === 'dunya').slice(0, 6))} />
-      <h2 className="sec">{t(lang, 'mostSourced')}</h2><Grid state={sub(popular)} empty="Birden fazla kaynakta yer alan haber henüz yok." />
+      {section(t(lang, 'world'), list.filter((a) => a.category === 'diplomasi' || a.category === 'dunya').slice(0, 6))}
+      {section(t(lang, 'mostSourced'), popular)}
     </>
   );
 }

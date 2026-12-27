@@ -17,6 +17,8 @@
     "health": "tsx automation/health.ts",
     "seo": "tsx automation/seo.ts",
     "backup": "tsx automation/backup.ts",
+    "backfill-images": "tsx automation/backfill-images.ts",
+    "deploy-rules": "tsx automation/deploy-rules.ts",
     "set-admin": "tsx automation/set-admin.ts"
   },
   "dependencies": {

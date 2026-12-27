@@ -49,9 +49,7 @@ jobs:
         if: steps.kurulum.outputs.hazir == 'true' && github.event_name != 'schedule'
         continue-on-error: true
         run: |
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
-          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          npx firebase deploy --only firestore --project "$VITE_FIREBASE_PROJECT_ID" --non-interactive
+          npm run deploy-rules
       - name: SEO sayfaları (indeks hazırlanırken atlanabilir)
         if: steps.kurulum.outputs.hazir == 'true'
         continue-on-error: true

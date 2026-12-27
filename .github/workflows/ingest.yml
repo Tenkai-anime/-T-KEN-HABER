@@ -23,6 +23,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           AUTO_PUBLISH_TRUSTED_SINGLE: ${{ vars.AUTO_PUBLISH_TRUSTED_SINGLE }}
+      - name: Eksik görselleri tamamla
+        run: npm run backfill-images
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
       - if: failure()
         name: Yöneticiye bildir (GitHub issue)
         env: { GH_TOKEN: '${{ github.token }}' }

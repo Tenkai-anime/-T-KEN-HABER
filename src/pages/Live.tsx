@@ -18,7 +18,7 @@ function Player({ v }: { v: Video }) {
   );
 }
 
-function useVideos() { return useCollection<Video>('videos', 'all', () => []); }
+export function useVideos() { return useCollection<Video>('videos', 'all', () => []); }
 
 export function VideoStrip({ region }: { region?: string }) {
   const v = useVideos();

@@ -21,8 +21,14 @@ jobs:
       - name: Kurulum kontrolü (değerler yazdırılmaz)
         id: kurulum
         run: |
+          # Proje kimliği servis hesabı anahtarında da yazar (gizli bir değer değildir).
+          if [ -z "$VITE_FIREBASE_PROJECT_ID" ] && [ -n "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            VITE_FIREBASE_PROJECT_ID=$(node -e 'try{process.stdout.write(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT).project_id||"")}catch{}')
+            echo "VITE_FIREBASE_PROJECT_ID=$VITE_FIREBASE_PROJECT_ID" >> "$GITHUB_ENV"
+          fi
+          [ -n "$VITE_FIREBASE_APP_ID" ] || echo "::warning::VITE_FIREBASE_APP_ID yok: kapalıyken bildirim çalışmaz."
           eksik=""
-          for n in VITE_FIREBASE_API_KEY VITE_FIREBASE_AUTH_DOMAIN VITE_FIREBASE_PROJECT_ID VITE_FIREBASE_APP_ID FIREBASE_SERVICE_ACCOUNT; do [ -n "${!n}" ] || eksik="$eksik $n"; done
+          for n in VITE_FIREBASE_API_KEY VITE_FIREBASE_AUTH_DOMAIN VITE_FIREBASE_PROJECT_ID FIREBASE_SERVICE_ACCOUNT; do [ -n "${!n}" ] || eksik="$eksik $n"; done
           if [ -z "$eksik" ]; then echo "hazir=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           echo "::error title=Eksik ayar::GitHub Settings > Secrets and variables > Actions altında bulunamadı:$eksik"
           echo "hazir=false" >> "$GITHUB_OUTPUT"
